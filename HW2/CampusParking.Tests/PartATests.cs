@@ -1,8 +1,8 @@
-using CampusParking;
 namespace CampusParking.Tests;
 
 // HW1 Part A (Week 2): classes, objects, constructors, identity.
 // Given test file: do not modify.
+// v2.1, distributed with HW2: test A00 also finds the solution file HW2.slnx.
 public class PartATests
 {
     private static readonly ParameterCard Card = ParameterCard.Mine;
@@ -14,11 +14,11 @@ public class PartATests
             "Write your student number (digits only) in CampusParking/StudentInfo.cs.");
 
         string? folder = AppContext.BaseDirectory;
-        while (folder != null && !File.Exists(Path.Combine(folder, "HW1.slnx")))
+        while (folder != null && Directory.GetFiles(folder, "HW*.slnx").Length == 0)
         {
             folder = Path.GetDirectoryName(folder);
         }
-        Assert.NotNull(folder);   // HW1.slnx must be in the folder above the test project
+        Assert.NotNull(folder);   // HW1.slnx (or HW2.slnx, ...) must be in the folder above the test project
         File.WriteAllText(Path.Combine(folder, "MyParameters.txt"), Card.ToString());
     }
 

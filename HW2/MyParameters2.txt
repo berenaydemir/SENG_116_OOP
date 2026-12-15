@@ -1,0 +1,17 @@
+SENG 116 - HW2 parameter card for student 240201415
+(The formats, the tariff, the spots and the ticket numbers of HW1
+ stay as on MyParameters.txt.)
+
+Part B - Describe of a vehicle of a particular kind
+  Format              : DESCRIPTION [TAG]
+  Plain vehicle       : 06ABC123 (Ada)   (your HW1 format, unchanged)
+  Car                 : 06ABC123 (Ada) [car]
+  Motorcycle          : 06ABC123 (Ada) [motorcycle]
+  Electric car (60kWh): 06ABC123 (Ada) [electric car, 60 kWh]
+
+Part B - Fee factors
+  Motorcycle          : 0.60
+  Electric car        : 0.80
+
+Part C - Flat pricing
+  Flat fee            : 30 TL
