@@ -31,7 +31,7 @@ public class Ticket
         Fee = 0m;
     }
 
-    internal void Close(int exitMinute)
+    internal void Close(int exitMinute, decimal fee)
     {
         if (!IsOpen)
         {
@@ -43,8 +43,7 @@ public class Ticket
             throw new ArgumentOutOfRangeException(nameof(exitMinute), "Exit minute cannot be earlier than entry minute.");
         }
 
-        int duration = exitMinute - EntryMinute;
-        Fee = Math.Round(Tariff.FeeFor(duration) * Vehicle.FeeFactor, 2, MidpointRounding.AwayFromZero);
+        Fee = fee;
         IsOpen = false;
     }
 }

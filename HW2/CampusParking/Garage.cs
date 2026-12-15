@@ -5,13 +5,19 @@ namespace CampusParking;
 
 public class Garage
 {
-    public string Name { get; }
+   public string Name { get; }
     public int Capacity { get; }
+    public IPricingPolicy Pricing { get; }
     private readonly ParkingSpot[] _spots;
     private readonly List<Ticket> _allTickets;
     private int _nextTicketNumber;
 
     public Garage(string name, int capacity)
+        : this(name, capacity, new StandardPricing())
+    {
+    }
+
+    public Garage(string name, int capacity, IPricingPolicy pricing)
     {
         if (string.IsNullOrWhiteSpace(name))
         {
@@ -23,6 +29,8 @@ public class Garage
             throw new ArgumentOutOfRangeException(nameof(capacity), "Capacity must be at least 1.");
         }
 
+        Pricing = pricing ?? throw new ArgumentNullException(nameof(pricing));
+        Pricing = pricing ?? throw new ArgumentNullException(nameof(pricing));
         Name = name.Trim();
         Capacity = capacity;
         _spots = new ParkingSpot[capacity];
@@ -119,7 +127,13 @@ public class Garage
             throw new InvalidOperationException("Ticket is already closed.");
         }
 
-        ticket.Close(exitMinute);
+        if (exitMinute < ticket.EntryMinute)
+        {
+            throw new ArgumentOutOfRangeException(nameof(exitMinute), "Exit minute cannot be earlier than entry minute.");
+        }
+
+        decimal fee = Pricing.FeeFor(ticket.Vehicle, exitMinute - ticket.EntryMinute);
+        ticket.Close(exitMinute, fee);
         ticket.Spot.Leave();
 
         return ticket.Fee;
@@ -129,5 +143,6 @@ public class Garage
     {
         return $"{Name}: {FreeSpotCount()} of {Capacity} spots free";
     }
+
     public override string ToString() => Describe();
 }
