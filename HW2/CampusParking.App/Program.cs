@@ -1,48 +1,78 @@
 ﻿using System;
 using CampusParking;
 
-namespace CampusParking.App;
+Console.WriteLine("=== Campus Parking - HW2 ===");
 
-internal class Program
+var northGate = new Garage("North Gate", 3);
+var library = new Garage("Library", 2, new FlatPricing());
+
+ShowGarage(northGate);
+ShowGarage(library);
+
+Vehicle[] vehicles =
 {
-    private static void Main()
+    new Car("06 abc 123", "Ada"),
+    new Motorcycle("34 XY 99", "Bora"),
+    new ElectricCar("06 EV 2024", "Cem", 60),
+    new Vehicle("35 DE 35", "Deniz")
+};
+
+Console.WriteLine("Vehicles:");
+foreach (Vehicle vehicle in vehicles)
+{
+    Console.WriteLine($"{vehicle} (fee factor {vehicle.FeeFactor:0.00})");
+}
+
+Ticket t1 = ShowEntry(northGate, vehicles[0], 0)!;
+Ticket t2 = ShowEntry(northGate, vehicles[1], 5)!;
+Ticket t3 = ShowEntry(northGate, vehicles[2], 12)!;
+Ticket t4 = ShowEntry(library, vehicles[3], 20)!;
+
+ShowSpots(northGate);
+
+ShowExit(northGate, t2, 95);
+ShowExit(northGate, t3, 140);
+ShowExit(northGate, t1, 200);
+ShowExit(library, t4, 260);
+
+ShowGarage(northGate);
+ShowGarage(library);
+
+static void ShowGarage(Garage garage)
+{
+    Console.WriteLine($"{garage} ({garage.Pricing.Name} pricing)");
+}
+
+static Ticket? ShowEntry(Garage garage, Vehicle vehicle, int minute)
+{
+    string time = $"[{minute,3}]";
+    Ticket? ticket = garage.Enter(vehicle, minute);
+    if (ticket == null)
     {
-        Console.WriteLine("=== SENG 116 HW2 - CampusParking Stage 2 Demo (240201415) ===\n");
+        Console.WriteLine($"{time} {vehicle} cannot enter {garage.Name}");
+    }
+    else
+    {
+        string where = $"{garage.Name}, ticket {ticket.Number}";
+        where += $", spot {ticket.Spot.Number}";
+        Console.WriteLine($"{time} {vehicle} -> {where}");
+    }
+    return ticket;
+}
 
-        // 1. Polymorphic fleet stored in a single Vehicle[] array
-        Vehicle[] fleet =
-        {
-            new Vehicle("06 GEN 001", "Deniz"),
-            new Car("06 CAR 102", "Ada"),
-            new Motorcycle("34 MOT 203", "Bora"),
-            new ElectricCar("06 ELK 304", "Cem", 75)
-        };
+static void ShowExit(Garage garage, Ticket ticket, int minute)
+{
+    string time = $"[{minute,3}]";
+    decimal fee = garage.Exit(ticket, minute);
+    int stay = minute - ticket.EntryMinute;
+    string who = ticket.Vehicle.ToString();
+    Console.WriteLine($"{time} {who} leaves after {stay} min, fee {fee:0.##} TL");
+}
 
-        Console.WriteLine("--- 1. Fleet Descriptions & Fee Factors (Polymorphism) ---");
-        foreach (Vehicle v in fleet)
-        {
-            Console.WriteLine($"{v}  |  FeeFactor: {v.FeeFactor:0.00}");
-        }
-
-        // 2. Two garages with different pricing policies
-        Garage northGate = new Garage("North Gate", 5); // Default: StandardPricing
-        Garage libraryGarage = new Garage("Library Garage", 5, new FlatPricing());
-
-        Console.WriteLine("\n--- 2. Garages Initialized ---");
-        Console.WriteLine($"{northGate}  [Policy: {northGate.Pricing.Name}]");
-        Console.WriteLine($"{libraryGarage}  [Policy: {libraryGarage.Pricing.Name}]");
-
-        // 3. Same 240-minute stay compared across both policies
-        Console.WriteLine("\n--- 3. 240-Minute Stay Comparison (Standard vs Flat 30 TL) ---");
-        foreach (Vehicle v in fleet)
-        {
-            Ticket tStd = northGate.Enter(v, 0)!;
-            decimal stdFee = northGate.Exit(tStd, 240);
-
-            Ticket tFlat = libraryGarage.Enter(v, 0)!;
-            decimal flatFee = libraryGarage.Exit(tFlat, 240);
-
-            Console.WriteLine($"{v.Describe()} -> Standard: {stdFee:0.00} TL | Flat: {flatFee:0.00} TL");
-        }
+static void ShowSpots(Garage garage)
+{
+    for (int number = 1; number <= garage.Capacity; number++)
+    {
+        Console.WriteLine("  " + garage.GetSpot(number));
     }
 }
