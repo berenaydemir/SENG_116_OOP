@@ -7,6 +7,9 @@ public class Vehicle
     public string Plate { get; }
     public string Owner { get; }
 
+    protected virtual string? KindTag => null;
+    public virtual decimal FeeFactor => 1m;
+
     public Vehicle(string plate, string owner)
     {
         if (string.IsNullOrWhiteSpace(plate))
@@ -35,6 +38,9 @@ public class Vehicle
 
     public string Describe()
     {
-        return $"{Plate} ({Owner})";
+        string text = $"{Plate} ({Owner})";
+        return KindTag is null ? text : $"{text} [{KindTag}]";
     }
+
+    public override string ToString() => Describe();
 }

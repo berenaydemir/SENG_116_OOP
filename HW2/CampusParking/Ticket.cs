@@ -11,7 +11,6 @@ public class Ticket
     public bool IsOpen { get; private set; }
     public decimal Fee { get; private set; }
 
-    // Dışarıdan doğrudan oluşturulamaz, yalnızca kütüphane içinden (Garage) oluşturulabilir
     internal Ticket(int number, Vehicle vehicle, ParkingSpot spot, int entryMinute)
     {
         if (number < 1)
@@ -45,7 +44,7 @@ public class Ticket
         }
 
         int duration = exitMinute - EntryMinute;
-        Fee = Tariff.FeeFor(duration);
+        Fee = Math.Round(Tariff.FeeFor(duration) * Vehicle.FeeFactor, 2, MidpointRounding.AwayFromZero);
         IsOpen = false;
     }
 }

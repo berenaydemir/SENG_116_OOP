@@ -16,5 +16,7 @@ public sealed class ElectricCar : Car
 
         BatteryKWh = batteryKWh;
     }
-}
 
+    protected override string? KindTag => $"electric car, {BatteryKWh} kWh";
+    public override decimal FeeFactor => 0.80m;
+}

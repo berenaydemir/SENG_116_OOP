@@ -129,4 +129,5 @@ public class Garage
     {
         return $"{Name}: {FreeSpotCount()} of {Capacity} spots free";
     }
+    public override string ToString() => Describe();
 }
