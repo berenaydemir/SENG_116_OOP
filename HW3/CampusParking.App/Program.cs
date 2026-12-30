@@ -1,7 +1,11 @@
 ﻿using System;
+using System.Collections.Generic;
 using CampusParking;
 
-Console.WriteLine("=== Campus Parking - HW2 ===");
+Console.WriteLine("=== Campus Parking - HW3 ===");
+
+var clock = new ManualClock();
+var display = new ConsoleDisplay();
 
 var northGate = new Garage("North Gate", 3);
 var library = new Garage("Library", 2, new FlatPricing());
@@ -11,7 +15,7 @@ ShowGarage(library);
 
 Vehicle[] vehicles =
 {
-    new Car("06 abc 123", "Ada"),
+    new Car("06ABC123", "Ada"),
     new Motorcycle("34 XY 99", "Bora"),
     new ElectricCar("06 EV 2024", "Cem", 60),
     new Vehicle("35 DE 35", "Deniz")
@@ -23,20 +27,58 @@ foreach (Vehicle vehicle in vehicles)
     Console.WriteLine($"{vehicle} (fee factor {vehicle.FeeFactor:0.00})");
 }
 
-Ticket t1 = ShowEntry(northGate, vehicles[0], 0)!;
-Ticket t2 = ShowEntry(northGate, vehicles[1], 5)!;
-Ticket t3 = ShowEntry(northGate, vehicles[2], 12)!;
-Ticket t4 = ShowEntry(library, vehicles[3], 20)!;
+// Part B: Gate + ManualClock (giriş, kapanış öncesi/sonrası kontrol ve çıkış)
+var gate = new Gate(northGate, clock, display);
+
+clock.AdvanceTo(720);
+Ticket? t1 = gate.Enter(vehicles[0]);
+Ticket? t2 = ShowEntry(northGate, vehicles[1], 5);
+Ticket? t3 = ShowEntry(northGate, vehicles[2], 12);
+Ticket? t4 = ShowEntry(library, vehicles[3], 20);
 
 ShowSpots(northGate);
 
-ShowExit(northGate, t2, 95);
-ShowExit(northGate, t3, 140);
-ShowExit(northGate, t1, 200);
-ShowExit(library, t4, 260);
+clock.AdvanceTo(780); // kapanış saati sonrası red
+_ = gate.Enter(new Car("06XYZ999", "Efe"));
+
+clock.AdvanceTo(840); // çıkış
+if (t1 is not null)
+{
+    _ = gate.Exit(t1);
+}
+
+if (t2 is not null) ShowExit(northGate, t2, 95);
+if (t3 is not null) ShowExit(northGate, t3, 140);
+if (t4 is not null) ShowExit(library, t4, 260);
 
 ShowGarage(northGate);
 ShowGarage(library);
+
+// Part A & C: BikeLocker, Statement (foreach + SortedBy) ve ReportFile
+var locker = new BikeLocker(2, "Beren", 1); // 210 TL
+var statement = new Statement("Beren");
+if (t1 is not null) statement.Add(t1);
+statement.Add(locker);
+
+Console.WriteLine("Statement (foreach order):");
+foreach (IBillable item in statement)
+{
+    Console.WriteLine($"  {item.Describe()}");
+}
+
+Console.WriteLine("Statement (ByAmountDescending):");
+List<IBillable> sorted = statement.SortedBy(new ByAmountDescending());
+foreach (IBillable item in sorted)
+{
+    Console.WriteLine($"  {item.Amount:0.00} TL - {item.Describe()}");
+}
+
+var reportLines = new List<IReportLine>();
+if (t1 is not null) reportLines.Add(t1);
+reportLines.Add(locker);
+
+ReportFile.Write("campus_report.txt", reportLines);
+Console.WriteLine("Saved campus_report.txt");
 
 static void ShowGarage(Garage garage)
 {
@@ -75,4 +117,9 @@ static void ShowSpots(Garage garage)
     {
         Console.WriteLine("  " + garage.GetSpot(number));
     }
+}
+
+sealed class ConsoleDisplay : IDisplay
+{
+    public void Show(string message) => Console.WriteLine(message);
 }
