@@ -1,8 +1,9 @@
 using System;
+using System.Globalization;
 
 namespace CampusParking;
 
-public class Ticket
+public class Ticket : IBillable, IReportLine
 {
     public int Number { get; }
     public Vehicle Vehicle { get; }
@@ -46,4 +47,17 @@ public class Ticket
         Fee = fee;
         IsOpen = false;
     }
+
+    public decimal Amount => Fee;
+
+    public string Describe() =>
+        $"{Vehicle.Plate} at spot {Spot.Number} (ticket {Number})";
+
+    string IReportLine.Describe()
+    {
+        string amount = Amount.ToString("0.00", CultureInfo.InvariantCulture);
+        return string.Join("#", "TICKET", Number, Vehicle.Plate, amount);
+    }
+
+    public override string ToString() => Describe();
 }

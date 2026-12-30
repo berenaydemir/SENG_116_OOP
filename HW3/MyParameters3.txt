@@ -1,0 +1,21 @@
+SENG 116 - HW3 parameter card for student 240201415
+(The values of MyParameters.txt and MyParameters2.txt stay as they are.)
+
+Part A - Ticket.Describe()
+  Format              : 06ABC123 at spot 2 (ticket 7)
+  (ticket 7, spot 2)
+
+Part A - Lines for the accounting office (IReportLine)
+  Separator           : #
+  Ticket 7, fee 24 TL : TICKET#7#06ABC123#24.00
+  Locker 4, 3 months  : LOCKER#4#Ada#630.00
+
+Part A - Bicycle lockers
+  Price per month     : 210 TL
+
+Part B - Gate
+  Closing minute      : 780
+  Entry               : welcome, spot 2 - 06ABC123
+  Garage refuses      : no entry - 06ABC123
+  After closing       : gate closed - 06ABC123
+  Exit                : goodbye, 24.00 TL - 06ABC123
