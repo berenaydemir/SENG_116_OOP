@@ -1,9 +1,11 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace CampusParking;
 
-public sealed class Statement
+public sealed class Statement : IEnumerable<IBillable>
 {
     private readonly List<IBillable> _items = new();
 
@@ -40,4 +42,20 @@ public sealed class Statement
 
         return total;
     }
+
+    public List<IBillable> SortedBy(IComparer<IBillable> comparer)
+    {
+        if (comparer is null)
+        {
+            throw new ArgumentNullException(nameof(comparer));
+        }
+
+        return _items
+            .OrderBy(item => item, comparer)
+            .ToList();
+    }
+
+    public IEnumerator<IBillable> GetEnumerator() => _items.GetEnumerator();
+
+    IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
 }

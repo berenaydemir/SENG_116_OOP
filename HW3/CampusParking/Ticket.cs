@@ -3,7 +3,7 @@ using System.Globalization;
 
 namespace CampusParking;
 
-public class Ticket : IBillable, IReportLine
+public class Ticket : IBillable, IReportLine, IComparable<Ticket>
 {
     public int Number { get; }
     public Vehicle Vehicle { get; }
@@ -46,6 +46,22 @@ public class Ticket : IBillable, IReportLine
 
         Fee = fee;
         IsOpen = false;
+    }
+
+    public int CompareTo(Ticket? other)
+    {
+        if (other is null)
+        {
+            return 1;
+        }
+
+        int byMinute = EntryMinute.CompareTo(other.EntryMinute);
+        if (byMinute != 0)
+        {
+            return byMinute;
+        }
+
+        return Number.CompareTo(other.Number);
     }
 
     public decimal Amount => Fee;
